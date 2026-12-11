@@ -23,6 +23,7 @@ class Settings:
         self.bullet_file = self.image_path / 'blueLaserBlast.png'
         self.laser_sound = self.sound_path / 'pewpew_1.wav'
         self.impact_sound = self.sound_path / 'explosion.wav'
+        self.play_sound = self.sound_path / 'play.mp3'
 
         self.alien_file = self.image_path / 'custom_alien_1.png'
         self.alien_w = 40

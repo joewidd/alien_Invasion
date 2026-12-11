@@ -33,6 +33,8 @@ class AlienInvasion:
         self.laser_sound.set_volume(0.5)
         self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
         self.impact_sound.set_volume(0.5)
+        self.play_sound = pygame.mixer.Sound(self.settings.play_sound)
+        self.play_sound.set_volume(0.5)
 
         self.ship = Ship(self, Arsenal(self))
         self.alien_fleet = AlienFleet(self)
@@ -132,6 +134,7 @@ class AlienInvasion:
     def _check_button_clicked(self):
         mouse_pos = pygame.mouse.get_pos()
         if self.play_button.check_clicked(mouse_pos):
+            self.play_sound.play()
             self.restart_game()
 
     def _check_keydown_events(self, event):
