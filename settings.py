@@ -50,6 +50,9 @@ class Settings:
         self.font_color = (255, 255, 255)
         self.button_font_size = 43
         self.HUD_font_size = 20
+        self.game_over_font_size = 90
+        self.game_over_text_size = 32
+        self.game_over_overlay_alpha = 170   # 0 = clear, 255 = solid black
         self.font_file = self.font_path / 'Limelight' / 'Limelight-Regular.ttf'
 
     def initialize_dynamic_settings(self):

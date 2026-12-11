@@ -9,6 +9,7 @@ from alien_fleet import AlienFleet
 from time import sleep
 from button import Button
 from hud import HUD
+from game_over import GameOverScreen
 
 class AlienInvasion:
     def __init__(self):
@@ -47,7 +48,9 @@ class AlienInvasion:
         self.ship = Ship(self, Arsenal(self))
         self.alien_fleet = AlienFleet(self)
         self.play_button = Button(self, 'Play')
+        self.game_over_screen = GameOverScreen(self)
         self.game_active = False
+        self.game_over = False
 
     def run_game(self):
         #game loop
@@ -93,6 +96,8 @@ class AlienInvasion:
             sleep(0.5)
         else:
             self.game_active = False
+            self.game_over = True
+            self.game_over_screen.update()
             # Play the ending once; title music resumes when it finishes
             self._play_music(self.settings.ending_music, loops=0)
 
@@ -126,6 +131,7 @@ class AlienInvasion:
         self._reset_level()
         self.ship._center_ship()
         self.game_active = True
+        self.game_over = False
         self._play_level_music()
         pygame.mouse.set_visible(False)
 
@@ -135,7 +141,10 @@ class AlienInvasion:
         self.alien_fleet.draw()
         self.HUD.draw()
 
-        if not self.game_active:
+        if self.game_over:
+            self.game_over_screen.draw()
+            pygame.mouse.set_visible(True)
+        elif not self.game_active:
             self.play_button.draw()
             pygame.mouse.set_visible(True)
 
@@ -172,7 +181,15 @@ class AlienInvasion:
 
     def _check_button_clicked(self):
         mouse_pos = pygame.mouse.get_pos()
-        if self.play_button.check_clicked(mouse_pos):
+        # Only the button that's on screen can be clicked
+        if self.game_over:
+            clicked = self.game_over_screen.check_clicked(mouse_pos)
+        elif not self.game_active:
+            clicked = self.play_button.check_clicked(mouse_pos)
+        else:
+            clicked = False
+
+        if clicked:
             self.play_sound.play()
             self.restart_game()
 
