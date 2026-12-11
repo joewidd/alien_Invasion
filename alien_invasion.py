@@ -36,7 +36,7 @@ class AlienInvasion:
         self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
         self.impact_sound.set_volume(0.5)
         self.play_sound = pygame.mixer.Sound(self.settings.play_sound)
-        self.play_sound.set_volume(0.5)
+        self.play_sound.set_volume(1.0)
 
         # Background music streams through pygame.mixer.music, separate
         # from the sound effect channels above.
@@ -197,6 +197,9 @@ class AlienInvasion:
         if self.paused:
             choice = self.pause_screen.check_clicked(mouse_pos)
             if choice == 'quit':
+                # Let the click sound play before the window closes
+                self.play_sound.play()
+                sleep(min(self.play_sound.get_length(), 1.0))
                 self._quit_game()
             clicked = choice == 'restart'
             if clicked:
