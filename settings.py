@@ -45,7 +45,7 @@ class Settings:
 
         self.button_w = 200
         self.button_h = 50
-        self.button_color = (0, 135, 50)
+        self.button_color = (217, 148, 20)
         # Smaller buttons used on the pause screen
         self.small_button_w = 180
         self.small_button_h = 40
