@@ -25,6 +25,19 @@ class Settings:
         self.impact_sound = self.sound_path / 'explosion.wav'
         self.play_sound = self.sound_path / 'play.mp3'
 
+        # Background music
+        self.music_path = self.sound_path / '5 Action Chiptunes By Juhani Junkala'
+        self.title_music = self.music_path / 'Title Screen.wav'
+        # (first level, track): each track plays from its first level until
+        # the next track's first level. The last track plays from then on.
+        self.level_music = [
+            (1, self.music_path / 'Level 1.wav'),
+            (4, self.music_path / 'Level 2.wav'),
+            (7, self.music_path / 'Level 3.wav'),
+        ]
+        self.ending_music = self.music_path / 'Ending.wav'
+        self.music_volume = 0.4
+
         self.alien_file = self.image_path / 'custom_alien_1.png'
         self.alien_w = 40
         self.alien_h = 40

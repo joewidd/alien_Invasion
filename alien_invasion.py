@@ -36,6 +36,14 @@ class AlienInvasion:
         self.play_sound = pygame.mixer.Sound(self.settings.play_sound)
         self.play_sound.set_volume(0.5)
 
+        # Background music streams through pygame.mixer.music, separate
+        # from the sound effect channels above.
+        self.MUSIC_END = pygame.USEREVENT + 1
+        pygame.mixer.music.set_endevent(self.MUSIC_END)
+        pygame.mixer.music.set_volume(self.settings.music_volume)
+        self.current_music = None
+        self._play_music(self.settings.title_music)
+
         self.ship = Ship(self, Arsenal(self))
         self.alien_fleet = AlienFleet(self)
         self.play_button = Button(self, 'Play')
@@ -66,6 +74,7 @@ class AlienInvasion:
             self.game_stats.update_level()
             # update hud view
             self.HUD.update_level()
+            self._play_level_music()
             # build the next fleet after the level number has advanced
             self._reset_level()
 
@@ -84,7 +93,25 @@ class AlienInvasion:
             sleep(0.5)
         else:
             self.game_active = False
+            # Play the ending once; title music resumes when it finishes
+            self._play_music(self.settings.ending_music, loops=0)
 
+    def _play_music(self, track, loops=-1):
+        """Switch the background music, unless that track is already playing."""
+        if track == self.current_music and pygame.mixer.music.get_busy():
+            return
+        self.current_music = track
+        pygame.mixer.music.load(track)
+        pygame.mixer.music.play(loops)
+
+    def _play_level_music(self):
+        # Pick the last track whose first level has been reached
+        level = self.game_stats.level
+        track = self.settings.level_music[0][1]
+        for first_level, level_track in self.settings.level_music:
+            if level >= first_level:
+                track = level_track
+        self._play_music(track)
 
     def _reset_level(self):
         self.ship.arsenal.arsenal.empty()
@@ -99,6 +126,7 @@ class AlienInvasion:
         self._reset_level()
         self.ship._center_ship()
         self.game_active = True
+        self._play_level_music()
         pygame.mouse.set_visible(False)
 
     def _update_screen(self):
@@ -124,6 +152,17 @@ class AlienInvasion:
                 self._check_keyup_events(event)
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 self._check_button_clicked()
+            elif event.type == self.MUSIC_END:
+                self._check_music_ended()
+
+    def _check_music_ended(self):
+        # Once the ending track finishes on the game over screen,
+        # go back to the title music. Ignore end events from tracks
+        # that were cut off by switching songs.
+        if (self.current_music == self.settings.ending_music
+                and not self.game_active
+                and not pygame.mixer.music.get_busy()):
+            self._play_music(self.settings.title_music)
 
     def _quit_game(self):
         self.game_stats.save_scores()
