@@ -13,6 +13,7 @@ class HUD:
         self.settings = game.settings
         self.game_stats = game.game_stats
         self.font = pygame.font.Font(self.settings.font_file, self.settings.HUD_font_size)
+        self.hint_font = pygame.font.Font(self.settings.font_file, self.settings.HUD_hint_font_size)
         self.padding = 20
         self.update_scores()
         self._setup_life_image()
@@ -58,6 +59,13 @@ class HUD:
         self.level_rect = self.level_image.get_rect()
         self.level_rect.left = self.padding
         self.level_rect.top = self.life_rect.bottom + self.padding
+        self._update_pause_hint()
+
+    def _update_pause_hint(self):
+        self.pause_hint_image = self.hint_font.render('Press P or ESC to pause', True, self.settings.font_color, None)
+        self.pause_hint_rect = self.pause_hint_image.get_rect()
+        self.pause_hint_rect.left = self.level_rect.left
+        self.pause_hint_rect.top = self.level_rect.bottom + 5
 
     def _draw_lives(self):
         current_x = self.padding
@@ -71,4 +79,5 @@ class HUD:
         self.screen.blit(self.max_score_image, self.max_score_rect)
         self.screen.blit(self.score_image, self.score_rect)
         self.screen.blit(self.level_image, self.level_rect)
+        self.screen.blit(self.pause_hint_image, self.pause_hint_rect)
         self._draw_lives()

@@ -10,6 +10,7 @@ from time import sleep
 from button import Button
 from hud import HUD
 from game_over import GameOverScreen
+from pause_screen import PauseScreen
 
 class AlienInvasion:
     def __init__(self):
@@ -49,14 +50,16 @@ class AlienInvasion:
         self.alien_fleet = AlienFleet(self)
         self.play_button = Button(self, 'Play')
         self.game_over_screen = GameOverScreen(self)
+        self.pause_screen = PauseScreen(self)
         self.game_active = False
         self.game_over = False
+        self.paused = False
 
     def run_game(self):
         #game loop
         while self.running:
             self._check_events()
-            if self.game_active:
+            if self.game_active and not self.paused:
                 self.ship.update()
                 self.alien_fleet.update()
                 self._check_collisions()
@@ -128,10 +131,17 @@ class AlienInvasion:
         self.game_stats.reset_stats()
         self.HUD.update_scores()
         self.HUD.update_level()
+        self.alien_fleet.fleet_direction = self.settings.fleet_direction
         self._reset_level()
         self.ship._center_ship()
         self.game_active = True
         self.game_over = False
+        self.paused = False
+        self.ship.moving_right = False
+        self.ship.moving_left = False
+        # Always start the level 1 track from the beginning, even if it
+        # was already loaded (e.g. restarting from pause on level 1)
+        self.current_music = None
         self._play_level_music()
         pygame.mouse.set_visible(False)
 
@@ -141,7 +151,9 @@ class AlienInvasion:
         self.alien_fleet.draw()
         self.HUD.draw()
 
-        if self.game_over:
+        if self.paused:
+            self.pause_screen.draw()
+        elif self.game_over:
             self.game_over_screen.draw()
             pygame.mouse.set_visible(True)
         elif not self.game_active:
@@ -182,7 +194,16 @@ class AlienInvasion:
     def _check_button_clicked(self):
         mouse_pos = pygame.mouse.get_pos()
         # Only the button that's on screen can be clicked
-        if self.game_over:
+        if self.paused:
+            choice = self.pause_screen.check_clicked(mouse_pos)
+            if choice == 'quit':
+                self._quit_game()
+            clicked = choice == 'restart'
+            if clicked:
+                # Restart from pause also clears the session's max score
+                # (restart_game redraws the HUD scores afterwards)
+                self.game_stats.max_score = 0
+        elif self.game_over:
             clicked = self.game_over_screen.check_clicked(mouse_pos)
         elif not self.game_active:
             clicked = self.play_button.check_clicked(mouse_pos)
@@ -193,8 +214,24 @@ class AlienInvasion:
             self.play_sound.play()
             self.restart_game()
 
+    def _toggle_pause(self):
+        self.paused = not self.paused
+        # Show the cursor while paused so the Restart button can be clicked
+        pygame.mouse.set_visible(self.paused)
+        if self.paused:
+            pygame.mixer.music.pause()
+        else:
+            pygame.mixer.music.unpause()
+
     def _check_keydown_events(self, event):
-        if event.key == pygame.K_RIGHT or event.key == pygame.K_d:
+        if event.key == pygame.K_p:
+            self._toggle_pause()
+        elif event.key == pygame.K_ESCAPE:
+            self._toggle_pause()
+        elif self.paused:
+            # Ignore movement and firing while paused
+            return
+        elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
             self.ship.moving_right = True
         elif event.key == pygame.K_LEFT or event.key == pygame.K_a:
             self.ship.moving_left = True
@@ -202,8 +239,6 @@ class AlienInvasion:
             if self.ship.fire():
                 self.laser_sound.play()
                 self.laser_sound.fadeout(250)
-        elif event.key == pygame.K_ESCAPE:
-            self._quit_game()
 
     def _check_keyup_events(self, event):
         if event.key == pygame.K_RIGHT or event.key == pygame.K_d:

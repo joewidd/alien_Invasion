@@ -46,10 +46,15 @@ class Settings:
         self.button_w = 200
         self.button_h = 50
         self.button_color = (0, 135, 50)
+        # Smaller buttons used on the pause screen
+        self.small_button_w = 180
+        self.small_button_h = 40
+        self.small_button_font_size = 32
 
         self.font_color = (255, 255, 255)
         self.button_font_size = 43
         self.HUD_font_size = 20
+        self.HUD_hint_font_size = 14
         self.game_over_font_size = 90
         self.game_over_text_size = 32
         self.game_over_overlay_alpha = 170   # 0 = clear, 255 = solid black
