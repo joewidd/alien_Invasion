@@ -58,7 +58,7 @@ class Settings:
         self.game_over_font_size = 90
         self.game_over_text_size = 32
         self.game_over_overlay_alpha = 170   # 0 = clear, 255 = solid black
-        self.font_file = self.font_path / 'Limelight' / 'Limelight-Regular.ttf'
+        self.font_file = self.font_path / 'Workbench' / 'Workbench-Regular-VariableFont_BLED,SCAN.ttf'
 
     def initialize_dynamic_settings(self):
         self.ship_speed = 10
