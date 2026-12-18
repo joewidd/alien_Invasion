@@ -1,3 +1,5 @@
 [Milestone 1 Video Demo (YouTube)](https://youtu.be/UjYIAX3Ax3M)
 [Milestone 2 Video Demo (YouTube)](https://youtu.be/iGawcYcex0U)
-[Final Video Presentation (YouTube)](https://youtu.be/Za1xL826rYo)
+[Final Milestone Demo (YouTube)](https://youtu.be/Za1xL826rYo)
+[Final Presentation Video (YouTube)](https://youtu.be/d_gY79WEaRc)
+[Final Presentation Slides (Google Slides)](https://docs.google.com/presentation/d/1-f5GsqBPyjCfa5BjIJxfbjVPzFLJMUevRQG67yRvsSk/edit?usp=sharing)
